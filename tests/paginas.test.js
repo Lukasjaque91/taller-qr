@@ -1,5 +1,5 @@
 // Pruebas de las páginas públicas en Chromium (Playwright), con la API de Apps Script simulada.
-// Ejecutar: node --test tests/   (requiere playwright; axe-core opcional vía AXE_PATH o npm install)
+// Ejecutar: npm test   (requiere playwright; axe-core opcional vía AXE_PATH o npm install)
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

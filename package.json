@@ -3,7 +3,7 @@
   "private": true,
   "description": "Registro de taller con QR · Ingeniería Civil Mecánica · Universidad de Talca",
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/"
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
