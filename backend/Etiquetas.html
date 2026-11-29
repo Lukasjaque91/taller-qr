@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1f2b; }
+    .barra { padding: 18px 24px; background: #f4f5f9; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    input { padding: 10px; font-size: 16px; border: 1px solid #c7cad6; border-radius: 8px; }
+    button { padding: 10px 18px; font-size: 16px; border: 0; border-radius: 8px; background: #2b3a8f; color: #fff; cursor: pointer; }
+    .err { color: #b3261e; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, 5.5cm); gap: 0.4cm; padding: 0.6cm; }
+    .etq { border: 1px dashed #999; padding: 0.3cm; text-align: center; break-inside: avoid; }
+    .etq .qr { display: flex; justify-content: center; }
+    .etq .t { font-weight: 700; font-size: 13px; margin-top: 6px; }
+    .etq .s { font-size: 10px; color: #555; }
+    .etq.grande { grid-column: 1 / -1; width: 14cm; margin: 0 auto 0.6cm; border: 2px solid #1d1f2b; padding: 0.8cm; page-break-after: always; }
+    .etq.grande .t { font-size: 34px; }
+    .etq.grande .s { font-size: 15px; }
+    .etq.grande .paso { font-size: 16px; margin-top: 10px; }
+    @media print { .barra { display: none; } .etq { border-color: #bbb; } }
+  </style>
+</head>
+<body>
+  <div class="barra">
+    <strong>Etiquetas QR del taller</strong>
+    <input id="clave" type="password" placeholder="Clave del encargado">
+    <button id="btn">Generar</button>
+    <button id="imprimir" style="display:none" onclick="window.print()">Imprimir</button>
+    <span id="err" class="err"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+
+<script>
+  document.getElementById('btn').onclick = function () {
+    document.getElementById('err').textContent = '';
+    google.script.run
+      .withSuccessHandler(dibujar)
+      .withFailureHandler(function (e) { document.getElementById('err').textContent = e.message; })
+      .listarEtiquetas(document.getElementById('clave').value);
+  };
+
+  function dibujar(lista) {
+    var grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    lista.forEach(function (it) {
+      var d = document.createElement('div');
+      d.className = 'etq' + (it.grande ? ' grande' : '');
+      var q = document.createElement('div'); q.className = 'qr'; d.appendChild(q);
+      var t = document.createElement('div'); t.className = 't'; t.textContent = it.titulo; d.appendChild(t);
+      var s = document.createElement('div'); s.className = 's'; s.textContent = it.sub; d.appendChild(s);
+      if (it.grande) {
+        var p = document.createElement('div'); p.className = 'paso';
+        p.textContent = 'Escanea al ENTRAR y al SALIR del taller. Se verifica tu ubicación solo al registrarte.';
+        d.appendChild(p);
+      }
+      grid.appendChild(d);
+      var px = it.grande ? 420 : 150;
+      new QRCode(q, { text: it.url, width: px, height: px, correctLevel: QRCode.CorrectLevel.M });
+    });
+    document.getElementById('imprimir').style.display = 'inline-block';
+  }
+</script>
+</body>
+</html>

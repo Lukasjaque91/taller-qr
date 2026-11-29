@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f5f9; color: #1d1f2b; }
+    .card { max-width: 420px; margin: 24px auto; background: #fff; border-radius: 16px; padding: 26px 22px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    .inst { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a1c2b; margin-bottom: 6px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .detalle { color: #2b3a8f; font-weight: 600; margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    input { width: 100%; padding: 14px; font-size: 20px; border: 1px solid #c7cad6; border-radius: 10px; }
+    button { width: 100%; margin-top: 16px; padding: 16px; font-size: 19px; border: 0; border-radius: 10px; background: #2b3a8f; color: #fff; }
+    button:disabled { opacity: .6; }
+    .msg { margin-top: 18px; padding: 14px; border-radius: 10px; font-size: 17px; display: none; white-space: pre-line; }
+    .ok { background: #e3f4e6; color: #17602a; display: block; }
+    .warn { background: #fff3cd; color: #6b4e00; display: block; }
+    .bad { background: #fde7e7; color: #8c1d18; display: block; }
+    .grande { font-size: 56px; text-align: center; }
+    .muted { color: #626679; font-size: 14px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="inst">Universidad de Talca · Ingeniería Civil Mecánica</div>
+  <h1 id="titulo">Cargando…</h1>
+  <div class="detalle" id="detalle"></div>
+
+  <div id="form" style="display:none">
+    <label for="rut">Tu RUT</label>
+    <input id="rut" autocomplete="off" placeholder="12345678-5">
+    <div class="muted">Queda guardado en este celular.</div>
+    <div class="muted" id="aviso" style="display:none">📍 Se verificará que estés en el taller. Si el celular pregunta, toca <b>Permitir</b> ubicación.</div>
+    <button id="btn">Registrar</button>
+  </div>
+  <div id="msg" class="msg"></div>
+</div>
+
+<script>
+  var params = {}, intentos = 0;
+
+  function idDispositivo() {
+    var id = localStorage.getItem('taller_disp');
+    if (!id) { id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('taller_disp', id); }
+    return id;
+  }
+
+  function mostrar(texto, tipo) {
+    var m = document.getElementById('msg');
+    m.className = 'msg ' + tipo;
+    m.innerHTML = '';
+    if (tipo === 'ok') { var d = document.createElement('div'); d.className = 'grande'; d.textContent = '✅'; m.appendChild(d); }
+    var p = document.createElement('div'); p.textContent = texto; m.appendChild(p);
+  }
+
+  function obtenerUbicacion(cb) {
+    if (!navigator.geolocation) { cb({ error: 'no disponible' }); return; }
+    var listo = false;
+    var fin = function (g) { if (!listo) { listo = true; cb(g); } };
+    setTimeout(function () { fin({ error: 'tiempo agotado' }); }, 15000);
+    navigator.geolocation.getCurrentPosition(
+      function (p) { fin({ lat: p.coords.latitude, lng: p.coords.longitude, precision: p.coords.accuracy }); },
+      function (e) { fin({ error: e.code === 1 ? 'permiso denegado' : 'no disponible' }); },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+    );
+  }
+
+  function consultar() {
+    google.script.run
+      .withSuccessHandler(function (r) {
+        if (!r.ok) { document.getElementById('titulo').textContent = 'Taller'; mostrar(r.mensaje, 'bad'); return; }
+        document.getElementById('titulo').textContent = r.titulo;
+        document.getElementById('detalle').textContent = r.detalle || '';
+        document.getElementById('form').style.display = 'block';
+        var btn = document.getElementById('btn');
+        btn.textContent = r.accion || 'Registrar';
+        btn.style.display = r.accion ? 'block' : 'none';
+        btn.dataset.texto = btn.textContent;
+        if (r.tipo === 'puerta') document.getElementById('aviso').style.display = 'block';
+      })
+      .withFailureHandler(function (e) { mostrar('No se pudo cargar. Revisa tu internet.', 'bad'); })
+      .consultar({ a: params.a, h: params.h, k: params.k, rut: localStorage.getItem('taller_rut') || '' });
+  }
+
+  google.script.url.getLocation(function (loc) {
+    params = loc.parameter || {};
+    var guardado = localStorage.getItem('taller_rut');
+    if (guardado) document.getElementById('rut').value = guardado;
+    consultar();
+  });
+
+  document.getElementById('btn').onclick = enviar;
+  document.getElementById('rut').addEventListener('keydown', function (e) { if (e.key === 'Enter') enviar(); });
+
+  function enviar() {
+    var rut = document.getElementById('rut').value.trim();
+    if (!rut) { mostrar('Escribe tu RUT.', 'bad'); return; }
+    var btn = document.getElementById('btn');
+    btn.disabled = true;
+    if (params.a === 'puerta' && !enviar.geo) {
+      btn.textContent = 'Obteniendo ubicación…';
+      obtenerUbicacion(function (geo) { enviar.geo = geo; enviar(); });
+      return;
+    }
+    btn.textContent = 'Registrando…';
+    google.script.run
+      .withSuccessHandler(function (r) {
+        btn.disabled = false; btn.textContent = btn.dataset.texto || 'Registrar';
+        if (r.ok) {
+          localStorage.setItem('taller_rut', rut);
+          document.getElementById('form').style.display = 'none';
+          mostrar((r.nombre ? r.nombre + ': ' : '') + r.mensaje, r.alerta ? 'warn' : 'ok');
+        } else {
+          mostrar(r.mensaje, 'bad');
+        }
+      })
+      .withFailureHandler(function () {
+        if (intentos++ < 3) { setTimeout(enviar, 1500 + Math.random() * 2000); return; }
+        btn.disabled = false; intentos = 0; btn.textContent = btn.dataset.texto || 'Registrar';
+        mostrar('No se pudo conectar. Revisa tu internet e intenta de nuevo.', 'bad');
+      })
+      .registrar({ a: params.a, h: params.h, k: params.k, rut: rut, dispositivo: idDispositivo(), geo: enviar.geo || null });
+    enviar.geo = null;
+  }
+</script>
+</body>
+</html>

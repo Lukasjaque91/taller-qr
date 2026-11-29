@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1f2228">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
   <title>Panel del profesor · Taller Ing. Civil Mecánica · UTalca</title>
   <style>
     :root {
@@ -75,6 +78,9 @@
     .dos { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--carbon); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; display: none; z-index: 10; }
     @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } .dos { grid-template-columns: 1fr; } .ocultar-movil { display: none; } td, th { padding-left: 12px; padding-right: 12px; } }
+    :focus-visible { outline: 3px solid #e8455d; outline-offset: 2px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
   </style>
 </head>
 <body>
@@ -92,15 +98,16 @@
 </header>
 
 <main id="app"></main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+  if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.innerHTML = ''; } }
   var API = 'https://script.google.com/macros/s/AKfycbzFk5KTwxrKi8L8ldmCbj3x5I6aoonC6CO6Ngo7ZzahgDtFeEy50sXB68_sPegRH5ZA/exec';
   var app = document.getElementById('app');
   var clave = sessionStorage.getItem('taller_clave') || '';
   var datos = null, pestana = 'ahora', filtro = '', timer = null;
 
-  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function api(d, ok, falla) {
     fetch(API, { method: 'POST', body: JSON.stringify(d), credentials: 'omit', redirect: 'follow' })
       .then(function (r) { return r.json(); }).then(ok).catch(falla || function () { toast('No se pudo conectar.'); });
@@ -120,8 +127,8 @@
     document.getElementById('acciones').style.display = 'none';
     app.innerHTML =
       '<div class="login"><h1>Panel del profesor</h1><p>Ingresa la clave del encargado para ver el taller en vivo.</p>' +
-      '<input id="clave" type="password" placeholder="Clave del encargado" autocomplete="current-password">' +
-      '<button class="bt rojo" id="entrar">Entrar</button><div class="err" id="err">' + esc(error || '') + '</div></div>';
+      '<input id="clave" type="password" aria-label="Clave del encargado" placeholder="Clave del encargado" autocomplete="current-password">' +
+      '<button class="bt rojo" id="entrar">Entrar</button><div class="err" id="err" role="alert">' + esc(error || '') + '</div></div>';
     var input = document.getElementById('clave');
     input.focus();
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
@@ -159,6 +166,7 @@
       ['estadisticas', 'Estadísticas', 0]
     ];
     app.innerHTML =
+      '<h1 class="sr">Panel del taller</h1>' +
       '<div class="kpis">' +
         kpi(s.dentro, 'Alumnos en el taller ahora', true) +
         kpi(s.visitasHoy, 'Visitas registradas hoy') +
@@ -199,7 +207,7 @@
     var prestadasPor = {};
     datos.herramientas.forEach(function (h) { if (h.rut) (prestadasPor[h.rut] = prestadasPor[h.rut] || []).push(h.nombre); });
     return '<div class="panel">' + cabecera('Alumnos dentro del taller', '') +
-      (filas.length ? '<table><thead><tr><th>Alumno</th><th>Entrada</th><th class="ocultar-movil">Distancia</th><th>Herramientas</th><th></th></tr></thead><tbody>' +
+      (filas.length ? '<table><thead><tr><th>Alumno</th><th>Entrada</th><th class="ocultar-movil">Distancia</th><th>Herramientas</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>' +
         filas.map(function (r) {
           var h = prestadasPor[r.rut] || [];
           return '<tr><td><b>' + esc(r.nombre || '—') + '</b><div class="sub">' + esc(rut(r.rut)) + '</div>' + (r.obs ? '<div class="obs">' + esc(r.obs) + '</div>' : '') + '</td>' +
@@ -214,7 +222,7 @@
   function vistaHerramientas() {
     var filas = datos.herramientas.filter(coincide);
     return '<div class="panel">' + cabecera('Inventario de herramientas', buscador()) +
-      (filas.length ? '<table><thead><tr><th>Código</th><th>Herramienta</th><th>Estado</th><th>La tiene</th><th class="ocultar-movil">Desde</th><th></th></tr></thead><tbody>' +
+      (filas.length ? '<table><thead><tr><th>Código</th><th>Herramienta</th><th>Estado</th><th>La tiene</th><th class="ocultar-movil">Desde</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>' +
         filas.map(function (h) {
           return '<tr><td class="num"><b>' + esc(h.codigo) + '</b></td><td>' + esc(h.nombre) + '</td>' +
             '<td>' + (h.estado === 'Prestada' ? '<span class="estado rojo">Prestada</span>' : '<span class="estado verde">Disponible</span>') + '</td>' +
@@ -305,7 +313,7 @@
   }
 
   function csv(nombre, filas) {
-    var txt = '﻿' + filas.map(function (f) { return f.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+    var txt = '﻿' + filas.map(function (f) { return f.map(function (v) { var t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
     a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
@@ -313,6 +321,16 @@
 
   document.getElementById('btnRefrescar').onclick = function () { cargar(false); toast('Actualizado'); };
   document.getElementById('btnSalir').onclick = function () { sessionStorage.removeItem('taller_clave'); clave = ''; clearInterval(timer); pantallaLogin(); };
+
+  // Cierre de sesión automático tras 30 minutos sin usar el panel.
+  var ultimaActividad = Date.now();
+  ['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { ultimaActividad = Date.now(); }, true); });
+  setInterval(function () {
+    if (clave && Date.now() - ultimaActividad > 30 * 60000) {
+      sessionStorage.removeItem('taller_clave'); clave = ''; clearInterval(timer);
+      pantallaLogin('Sesión cerrada por inactividad.');
+    }
+  }, 60000);
 
   if (clave) cargar(true); else pantallaLogin();
 </script>
