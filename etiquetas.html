@@ -1,84 +1,172 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Etiquetas QR · Taller</title>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f2228">
+  <title>Etiquetas QR · Taller Ing. Civil Mecánica · UTalca</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
+    :root { --rojo: #b3122b; --rojo-osc: #8c0d21; --carbon: #1f2228; --gris: #5d6370; --gris-claro: #eef0f3; --borde: #e1e4e9; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1f2b; }
-    .barra { padding: 18px 24px; background: #f4f5f9; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    input { padding: 10px; font-size: 16px; border: 1px solid #c7cad6; border-radius: 8px; }
-    button { padding: 10px 18px; font-size: 16px; border: 0; border-radius: 8px; background: #2b3a8f; color: #fff; cursor: pointer; }
-    .err { color: #b3261e; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, 5.5cm); gap: 0.4cm; padding: 0.6cm; }
-    .etq { border: 1px dashed #999; padding: 0.3cm; text-align: center; break-inside: avoid; }
-    .etq .qr { display: flex; justify-content: center; }
-    .etq .t { font-weight: 700; font-size: 13px; margin-top: 6px; }
-    .etq .s { font-size: 10px; color: #555; }
-    .etq.grande { grid-column: 1 / -1; width: 14cm; margin: 0 auto 0.6cm; border: 2px solid #1d1f2b; padding: 0.8cm; page-break-after: always; }
-    .etq.grande .t { font-size: 34px; }
-    .etq.grande .s { font-size: 15px; }
-    .etq.grande .paso { font-size: 16px; margin-top: 10px; }
-    @media print { .barra { display: none; } .etq { border-color: #bbb; } }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--carbon); background: var(--gris-claro); }
+    header { background: var(--carbon); color: #fff; border-bottom: 4px solid var(--rojo); }
+    .barra { max-width: 1100px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .barra .u { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+    .barra .c { font-size: 17px; font-weight: 800; }
+    .barra .der { margin-left: auto; display: flex; gap: 8px; }
+    .bt { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-block; }
+    .bt.rojo { background: var(--rojo); color: #fff; }
+    .bt.rojo:hover { background: var(--rojo-osc); }
+    .bt.borde { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .login { max-width: 380px; margin: 60px auto; background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 8px 30px rgba(31,34,40,.1); }
+    .login h1 { margin: 0 0 6px; font-size: 22px; }
+    .login p { color: var(--gris); margin: 0 0 18px; font-size: 14px; }
+    .login input { width: 100%; padding: 14px; font-size: 18px; border: 2px solid var(--borde); border-radius: 12px; outline: none; font-family: inherit; }
+    .login input:focus { border-color: var(--carbon); }
+    .login .bt { width: 100%; padding: 14px; font-size: 16px; margin-top: 12px; }
+    .err { color: var(--rojo); font-size: 14px; margin-top: 10px; min-height: 1em; }
+    .opciones { background: #fff; border-radius: 16px; padding: 14px 18px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; font-size: 14px; }
+    .opciones label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+    .opciones .der { margin-left: auto; color: var(--gris); }
+
+    /* Afiche de puerta (hoja carta) */
+    .afiche { background: #fff; width: 19cm; margin: 0 auto 24px; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,.08); text-align: center; }
+    .afiche .cab { background: var(--carbon); color: #fff; border-bottom: 8px solid var(--rojo); padding: 22px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .afiche .cab .u { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; opacity: .8; text-align: left; }
+    .afiche .cab .c { font-size: 24px; font-weight: 800; text-align: left; }
+    .afiche h1 { font-size: 46px; margin: 26px 0 4px; letter-spacing: .02em; }
+    .afiche .lema { color: var(--gris); font-size: 17px; margin: 0 0 18px; }
+    .afiche .qr { display: flex; justify-content: center; padding: 14px; }
+    .afiche .qr > div { padding: 14px; border: 3px solid var(--carbon); border-radius: 14px; }
+    .afiche .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 18px 28px 8px; text-align: left; }
+    .afiche .paso { background: var(--gris-claro); border-radius: 12px; padding: 12px; font-size: 14px; }
+    .afiche .paso b { display: block; color: var(--rojo); font-size: 22px; }
+    .afiche .pie { font-size: 12px; color: var(--gris); padding: 14px 20px 20px; }
+
+    /* Etiquetas de herramientas */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, 6cm); gap: .4cm; justify-content: center; }
+    .etq { background: #fff; width: 6cm; border: 1.5px solid var(--carbon); border-radius: 8px; overflow: hidden; break-inside: avoid; text-align: center; }
+    .etq .franja { background: var(--carbon); color: #fff; border-bottom: 3px solid var(--rojo); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .etq .qr { display: flex; justify-content: center; padding: 8px 8px 2px; }
+    .etq .t { font-weight: 800; font-size: 13px; padding: 2px 8px; line-height: 1.2; }
+    .etq .cod { display: inline-block; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 12px; background: var(--gris-claro); border-radius: 6px; padding: 2px 8px; margin: 4px 0; }
+    .etq .s { font-size: 8.5px; color: var(--gris); padding: 0 6px 6px; }
+    h2.sec { font-size: 15px; color: var(--gris); text-transform: uppercase; letter-spacing: .08em; margin: 8px 0 12px; }
+
+    @media print {
+      @page { margin: 1cm; }
+      body { background: #fff; }
+      header, .opciones, .no-imp { display: none !important; }
+      main { padding: 0; max-width: none; }
+      .afiche { box-shadow: none; border: 1px solid #ccc; page-break-after: always; margin: 0 auto; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @media (max-width: 800px) { .afiche { width: 100%; } .afiche .pasos { grid-template-columns: 1fr; } .afiche h1 { font-size: 34px; } }
   </style>
 </head>
 <body>
+<header>
   <div class="barra">
-    <strong>Etiquetas QR del taller</strong>
-    <input id="clave" type="password" placeholder="Clave del encargado">
-    <button id="btn">Generar</button>
-    <button id="imprimir" style="display:none" onclick="window.print()">Imprimir</button>
-    <span id="err" class="err"></span>
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5l1.4 2.4 2.7-.6.6 2.7 2.4 1.4-1.1 2.6 1.1 2.6-2.4 1.4-.6 2.7-2.7-.6L12 21.5l-1.4-2.4-2.7.6-.6-2.7-2.4-1.4L6 13l-1.1-2.6 2.4-1.4.6-2.7 2.7.6z" stroke="#e8455d"/><circle cx="12" cy="12" r="3.2"/></svg>
+    <div><div class="u">Universidad de Talca · Ingeniería Civil Mecánica</div><div class="c">Etiquetas QR del taller</div></div>
+    <div class="der">
+      <a class="bt borde" href="panel.html">Panel</a>
+      <button class="bt rojo" id="btnImprimir" style="display:none" onclick="window.print()">Imprimir</button>
+    </div>
   </div>
-  <div class="grid" id="grid"></div>
+</header>
+
+<main id="app"></main>
 
 <script>
-  // Dirección de la app de Apps Script (termina en /exec)
   var API = 'https://script.google.com/macros/s/AKfycbzFk5KTwxrKi8L8ldmCbj3x5I6aoonC6CO6Ngo7ZzahgDtFeEy50sXB68_sPegRH5ZA/exec';
+  var app = document.getElementById('app');
+  var ENGRANE = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5l1.4 2.4 2.7-.6.6 2.7 2.4 1.4-1.1 2.6 1.1 2.6-2.4 1.4-.6 2.7-2.7-.6L12 21.5l-1.4-2.4-2.7.6-.6-2.7-2.4-1.4L6 13l-1.1-2.6 2.4-1.4.6-2.7 2.7.6z" stroke="#e8455d"/><circle cx="12" cy="12" r="3.2"/></svg>';
+  var lista = [];
 
-  function api(datos, ok, falla) {
-    fetch(API, { method: 'POST', body: JSON.stringify(datos), credentials: 'omit', redirect: 'follow' })
-      .then(function (r) { return r.json(); })
-      .then(ok)
-      .catch(falla);
+  function api(datos) {
+    return fetch(API, { method: 'POST', body: JSON.stringify(datos), credentials: 'omit', redirect: 'follow' })
+      .then(function (r) { return r.json(); });
+  }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function login() {
+    app.innerHTML = '<div class="login"><h1>Etiquetas QR</h1><p>Ingresa la clave del encargado para generar el afiche de la puerta y las etiquetas de cada herramienta.</p>' +
+      '<input id="clave" type="password" placeholder="Clave del encargado" autocomplete="current-password">' +
+      '<button class="bt rojo" id="btn">Generar etiquetas</button><div class="err" id="err"></div></div>';
+    var inp = document.getElementById('clave'), btn = document.getElementById('btn'), err = document.getElementById('err');
+    inp.value = sessionStorage.getItem('taller_clave') || '';
+    function ir() {
+      if (!inp.value) { err.textContent = 'Escribe la clave.'; return; }
+      btn.disabled = true; btn.textContent = 'Generando…'; err.textContent = '';
+      api({ accion: 'etiquetas', clave: inp.value }).then(function (r) {
+        if (!r.ok) throw new Error(r.mensaje || 'Error');
+        sessionStorage.setItem('taller_clave', inp.value);
+        lista = r.lista; dibujar();
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = 'Generar etiquetas';
+        err.textContent = e.message === 'Failed to fetch' ? 'No se pudo conectar. Revisa tu internet.' : e.message;
+      });
+    }
+    btn.onclick = ir;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') ir(); };
+    if (inp.value) ir();
   }
 
-  function leerParams() {
-    var p = {};
-    new URLSearchParams(location.search).forEach(function (v, k) { p[k] = v; });
-    return p;
-  }
+  function dibujar() {
+    app.innerHTML = '';
+    document.getElementById('btnImprimir').style.display = 'inline-block';
+    var puerta = lista.filter(function (x) { return x.grande; });
+    var herr = lista.filter(function (x) { return !x.grande; });
 
-  document.getElementById('btn').onclick = function () {
-    var err = document.getElementById('err');
-    err.textContent = 'Generando…';
-    api({ accion: 'etiquetas', clave: document.getElementById('clave').value },
-      function (r) { if (r.ok) { err.textContent = ''; dibujar(r.lista); } else err.textContent = r.mensaje; },
-      function () { err.textContent = 'No se pudo conectar.'; });
-  };
+    var op = el('div', 'opciones');
+    op.innerHTML = '<label><input type="checkbox" id="vPuerta" checked> Afiche de la puerta</label>' +
+      '<label><input type="checkbox" id="vHerr" checked> Etiquetas de herramientas (' + herr.length + ')</label>' +
+      '<span class="der">Consejo: imprime en papel adhesivo y plastifica las etiquetas.</span>';
+    app.appendChild(op);
 
-  function dibujar(lista) {
-    var grid = document.getElementById('grid');
-    grid.innerHTML = '';
-    lista.forEach(function (it) {
-      var d = document.createElement('div');
-      d.className = 'etq' + (it.grande ? ' grande' : '');
-      var q = document.createElement('div'); q.className = 'qr'; d.appendChild(q);
-      var t = document.createElement('div'); t.className = 't'; t.textContent = it.titulo; d.appendChild(t);
-      var s = document.createElement('div'); s.className = 's'; s.textContent = it.sub; d.appendChild(s);
-      if (it.grande) {
-        var p = document.createElement('div'); p.className = 'paso';
-        p.textContent = 'Escanea al ENTRAR y al SALIR del taller. Se verifica tu ubicación solo al registrarte.';
-        d.appendChild(p);
-      }
-      grid.appendChild(d);
-      var px = it.grande ? 420 : 150;
-      new QRCode(q, { text: it.url, width: px, height: px, correctLevel: QRCode.CorrectLevel.M });
+    var zonaP = el('div'); zonaP.id = 'zonaPuerta';
+    puerta.forEach(function (it) {
+      var a = el('div', 'afiche');
+      a.innerHTML = '<div class="cab">' + ENGRANE + '<div><div class="u">Universidad de Talca · Facultad de Ingeniería</div><div class="c">Taller de Ingeniería Civil Mecánica</div></div></div>';
+      a.appendChild(el('h1', null, 'REGISTRO DE ASISTENCIA'));
+      a.appendChild(el('p', 'lema', 'Escanea con la cámara de tu celular al ENTRAR y al SALIR'));
+      var q = el('div', 'qr'), qi = el('div'); q.appendChild(qi); a.appendChild(q);
+      var pasos = el('div', 'pasos');
+      [['1', 'Abre la cámara y apunta a este código.'], ['2', 'La primera vez escribe tu RUT. Después queda guardado.'], ['3', 'Permite la ubicación. Debes estar en el taller.']].forEach(function (p) {
+        var d = el('div', 'paso'); d.appendChild(el('b', null, p[0])); d.appendChild(document.createTextNode(p[1])); pasos.appendChild(d);
+      });
+      a.appendChild(pasos);
+      a.appendChild(el('div', 'pie', 'El sistema cierra automáticamente la jornada a las 22:00. Si olvidas marcar la salida, quedará anotado. · Campus Curicó'));
+      zonaP.appendChild(a);
+      new QRCode(qi, { text: it.url, width: 340, height: 340, correctLevel: QRCode.CorrectLevel.M });
     });
-    document.getElementById('imprimir').style.display = 'inline-block';
+    app.appendChild(zonaP);
+
+    var zonaH = el('div'); zonaH.id = 'zonaHerr';
+    zonaH.appendChild(el('h2', 'sec no-imp', 'Herramientas y cajas'));
+    var grid = el('div', 'grid');
+    if (!herr.length) grid.appendChild(el('p', null, 'No hay herramientas en la hoja "Herramientas".'));
+    herr.forEach(function (it) {
+      var e = el('div', 'etq');
+      e.innerHTML = '<div class="franja">UTalca · Ing. Civil Mecánica · Taller</div>';
+      var q = el('div', 'qr'), qi = el('div'); q.appendChild(qi); e.appendChild(q);
+      e.appendChild(el('div', 't', it.titulo));
+      e.appendChild(el('div', 'cod', it.sub));
+      e.appendChild(el('div', 's', 'Escanea para pedir prestada o devolver'));
+      grid.appendChild(e);
+      new QRCode(qi, { text: it.url, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
+    });
+    zonaH.appendChild(grid);
+    app.appendChild(zonaH);
+
+    document.getElementById('vPuerta').onchange = function () { zonaP.style.display = this.checked ? '' : 'none'; };
+    document.getElementById('vHerr').onchange = function () { zonaH.style.display = this.checked ? '' : 'none'; };
   }
+
+  login();
 </script>
 </body>
 </html>

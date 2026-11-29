@@ -1,62 +1,135 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Taller · Ing. Civil Mecánica UTalca</title>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2228">
+  <title>Taller · Ingeniería Civil Mecánica · UTalca</title>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f5f9; color: #1d1f2b; }
-    .card { max-width: 420px; margin: 24px auto; background: #fff; border-radius: 16px; padding: 26px 22px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-    .inst { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a1c2b; margin-bottom: 6px; }
-    h1 { font-size: 22px; margin: 0 0 4px; }
-    .detalle { color: #2b3a8f; font-weight: 600; margin-bottom: 18px; }
-    label { display: block; font-weight: 600; margin-bottom: 8px; }
-    input { width: 100%; padding: 14px; font-size: 20px; border: 1px solid #c7cad6; border-radius: 10px; }
-    button { width: 100%; margin-top: 16px; padding: 16px; font-size: 19px; border: 0; border-radius: 10px; background: #2b3a8f; color: #fff; }
-    button:disabled { opacity: .6; }
-    .msg { margin-top: 18px; padding: 14px; border-radius: 10px; font-size: 17px; display: none; white-space: pre-line; }
-    .ok { background: #e3f4e6; color: #17602a; display: block; }
-    .warn { background: #fff3cd; color: #6b4e00; display: block; }
-    .bad { background: #fde7e7; color: #8c1d18; display: block; }
-    .grande { font-size: 56px; text-align: center; }
-    .muted { color: #626679; font-size: 14px; margin-top: 8px; }
+    :root {
+      --rojo: #b3122b; --rojo-osc: #8c0d21; --rojo-claro: #fbe9ec;
+      --carbon: #1f2228; --carbon-2: #2c3038; --gris: #5d6370; --gris-claro: #eef0f3; --borde: #d9dce2;
+      --verde: #1d7a46; --verde-claro: #e4f4ea; --ambar: #8a5a00; --ambar-claro: #fff4d6;
+      --radio: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--carbon);
+      background: var(--gris-claro);
+      background-image: linear-gradient(rgba(31,34,40,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(31,34,40,.035) 1px, transparent 1px);
+      background-size: 22px 22px; min-height: 100vh; display: flex; flex-direction: column;
+    }
+    header { background: var(--carbon); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; border-bottom: 4px solid var(--rojo); }
+    .marca { display: flex; align-items: center; gap: 12px; max-width: 520px; margin: 0 auto; }
+    .marca svg { flex: none; }
+    .marca .u { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+    .marca .c { font-size: 17px; font-weight: 800; letter-spacing: .01em; }
+    .marca .t { margin-left: auto; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--rojo); padding: 5px 9px; border-radius: 999px; }
+    main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 18px 16px 28px; }
+    .card { background: #fff; border-radius: var(--radio); box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(31,34,40,.08); overflow: hidden; }
+    .card-top { padding: 20px 20px 16px; display: flex; gap: 14px; align-items: center; border-bottom: 1px solid var(--gris-claro); }
+    .icono { width: 54px; height: 54px; border-radius: 14px; background: var(--rojo-claro); color: var(--rojo); display: grid; place-items: center; flex: none; }
+    .card-top h1 { font-size: 20px; line-height: 1.2; margin: 0; }
+    .card-top .sub { color: var(--gris); font-size: 14px; margin-top: 3px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-top: 8px; }
+    .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .chip.verde { background: var(--verde-claro); color: var(--verde); }
+    .chip.rojo { background: var(--rojo-claro); color: var(--rojo); }
+    .chip.gris { background: var(--gris-claro); color: var(--gris); }
+    .card-body { padding: 18px 20px 22px; }
+    label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+    input { width: 100%; padding: 15px 16px; font-size: 20px; letter-spacing: .03em; border: 2px solid var(--borde); border-radius: 12px; outline: none; transition: border-color .15s; font-family: inherit; }
+    input:focus { border-color: var(--carbon); }
+    .usuario { display: flex; align-items: center; justify-content: space-between; background: var(--gris-claro); border-radius: 12px; padding: 12px 14px; }
+    .usuario b { font-size: 16px; }
+    .usuario small { color: var(--gris); display: block; }
+    .link { background: none; border: 0; color: var(--rojo); font-weight: 700; font-size: 14px; padding: 6px; cursor: pointer; }
+    .nota { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--gris); margin-top: 14px; line-height: 1.4; }
+    .nota svg { flex: none; margin-top: 1px; color: var(--rojo); }
+    .btn { width: 100%; margin-top: 18px; padding: 17px; font-size: 18px; font-weight: 800; border: 0; border-radius: 12px; background: var(--rojo); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: background .15s, transform .05s; font-family: inherit; }
+    .btn:active { transform: scale(.99); }
+    .btn:hover { background: var(--rojo-osc); }
+    .btn.oscuro { background: var(--carbon); }
+    .btn:disabled { opacity: .7; cursor: default; }
+    .spin { width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: g .8s linear infinite; }
+    @keyframes g { to { transform: rotate(360deg); } }
+    .aviso { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 15px; line-height: 1.45; white-space: pre-line; display: none; }
+    .aviso.bad { display: block; background: var(--rojo-claro); color: var(--rojo-osc); }
+    .exito { text-align: center; padding: 30px 22px 26px; }
+    .exito .check { width: 86px; height: 86px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; background: var(--verde-claro); color: var(--verde); animation: pop .35s ease-out; }
+    .exito.warn .check { background: var(--ambar-claro); color: var(--ambar); }
+    @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .exito h2 { margin: 0 0 6px; font-size: 22px; }
+    .exito .hora { font-size: 40px; font-weight: 800; letter-spacing: .02em; margin: 6px 0; }
+    .exito p { color: var(--gris); margin: 6px 0 0; white-space: pre-line; line-height: 1.45; }
+    .exito .alerta { margin-top: 14px; text-align: left; background: var(--ambar-claro); color: var(--ambar); padding: 12px 14px; border-radius: 12px; font-weight: 600; }
+    .cargando { padding: 40px 20px; text-align: center; color: var(--gris); }
+    .cargando .spin { border-color: var(--borde); border-top-color: var(--rojo); width: 28px; height: 28px; margin: 0 auto 12px; }
+    .hero { background: var(--carbon); color: #fff; border-radius: var(--radio); padding: 24px 22px; position: relative; overflow: hidden; }
+    .hero h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+    .hero p { margin: 0; opacity: .85; line-height: 1.5; font-size: 15px; position: relative; }
+    .hero svg.fondo { position: absolute; right: -30px; bottom: -30px; opacity: .08; }
+    .pasos { display: grid; gap: 10px; margin: 16px 0; }
+    .paso { background: #fff; border-radius: 14px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .paso .n { width: 32px; height: 32px; border-radius: 50%; background: var(--rojo); color: #fff; font-weight: 800; display: grid; place-items: center; flex: none; }
+    .paso b { display: block; }
+    .paso span { color: var(--gris); font-size: 14px; }
+    .accesos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .acceso { background: #fff; border-radius: 14px; padding: 16px; text-decoration: none; color: var(--carbon); box-shadow: 0 1px 2px rgba(0,0,0,.05); border: 2px solid transparent; transition: border-color .15s; }
+    .acceso:hover { border-color: var(--rojo); }
+    .acceso svg { color: var(--rojo); }
+    .acceso b { display: block; margin-top: 8px; }
+    .acceso span { font-size: 13px; color: var(--gris); }
+    footer { text-align: center; font-size: 12px; color: var(--gris); padding: 8px 16px calc(18px + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body>
-<div class="card">
-  <div class="inst">Universidad de Talca · Ingeniería Civil Mecánica</div>
-  <h1 id="titulo">Cargando…</h1>
-  <div class="detalle" id="detalle"></div>
-
-  <div id="form" style="display:none">
-    <label for="rut">Tu RUT</label>
-    <input id="rut" autocomplete="off" placeholder="12345678-5">
-    <div class="muted">Queda guardado en este celular.</div>
-    <div class="muted" id="aviso" style="display:none">📍 Se verificará que estés en el taller. Si el celular pregunta, toca <b>Permitir</b> ubicación.</div>
-    <button id="btn">Registrar</button>
+<header>
+  <div class="marca">
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true">
+      <path d="M12 2.5l1.4 2.4 2.7-.6.6 2.7 2.4 1.4-1.1 2.6 1.1 2.6-2.4 1.4-.6 2.7-2.7-.6L12 21.5l-1.4-2.4-2.7.6-.6-2.7-2.4-1.4L6 13l-1.1-2.6 2.4-1.4.6-2.7 2.7.6z" stroke="#e8455d"/>
+      <circle cx="12" cy="12" r="3.2"/>
+    </svg>
+    <div>
+      <div class="u">Universidad de Talca</div>
+      <div class="c">Ingeniería Civil Mecánica</div>
+    </div>
+    <div class="t">Taller</div>
   </div>
-  <div id="msg" class="msg"></div>
-</div>
+</header>
+
+<main id="app">
+  <div class="card"><div class="cargando"><div class="spin"></div>Cargando…</div></div>
+</main>
+
+<footer>Facultad de Ingeniería · Campus Curicó</footer>
 
 <script>
-  // Dirección de la app de Apps Script (termina en /exec)
   var API = 'https://script.google.com/macros/s/AKfycbzFk5KTwxrKi8L8ldmCbj3x5I6aoonC6CO6Ngo7ZzahgDtFeEy50sXB68_sPegRH5ZA/exec';
+
+  var ICONOS = {
+    puerta: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16"/><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><circle cx="14.5" cy="12" r="1"/></svg>',
+    herramienta: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
+    check: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    alerta: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5M12 16.5v.5"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+    gps: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    panel: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+    qr: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>',
+    engranaje: '<svg class="fondo" width="200" height="200" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2"><path d="M12 2.5l1.4 2.4 2.7-.6.6 2.7 2.4 1.4-1.1 2.6 1.1 2.6-2.4 1.4-.6 2.7-2.7-.6L12 21.5l-1.4-2.4-2.7.6-.6-2.7-2.4-1.4L6 13l-1.1-2.6 2.4-1.4.6-2.7 2.7.6z"/><circle cx="12" cy="12" r="3.2"/></svg>'
+  };
+
+  var app = document.getElementById('app');
+  var params = {};
+  new URLSearchParams(location.search).forEach(function (v, k) { params[k] = v; });
+  var info = null, intentos = 0;
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 
   function api(datos, ok, falla) {
     fetch(API, { method: 'POST', body: JSON.stringify(datos), credentials: 'omit', redirect: 'follow' })
-      .then(function (r) { return r.json(); })
-      .then(ok)
-      .catch(falla);
+      .then(function (r) { return r.json(); }).then(ok).catch(falla);
   }
-
-  function leerParams() {
-    var p = {};
-    new URLSearchParams(location.search).forEach(function (v, k) { p[k] = v; });
-    return p;
-  }
-
-  var params = {}, intentos = 0;
 
   function idDispositivo() {
     var id = localStorage.getItem('taller_disp');
@@ -64,12 +137,120 @@
     return id;
   }
 
-  function mostrar(texto, tipo) {
-    var m = document.getElementById('msg');
-    m.className = 'msg ' + tipo;
-    m.innerHTML = '';
-    if (tipo === 'ok') { var d = document.createElement('div'); d.className = 'grande'; d.textContent = '✅'; m.appendChild(d); }
-    var p = document.createElement('div'); p.textContent = texto; m.appendChild(p);
+  function formatoRut(v) {
+    var r = String(v || '').toUpperCase().replace(/[^0-9K]/g, '');
+    if (r.length < 2) return r;
+    return r.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + r.slice(-1);
+  }
+
+  function pantallaInicio() {
+    app.innerHTML =
+      '<div class="hero">' + ICONOS.engranaje +
+        '<h1>Registro del taller</h1>' +
+        '<p>Entrada, salida y préstamo de herramientas con código QR. Escanea con la cámara de tu celular el QR de la puerta o el de la herramienta.</p>' +
+      '</div>' +
+      '<div class="pasos">' +
+        '<div class="paso"><div class="n">1</div><div><b>Al llegar</b><span>Escanea el QR de la puerta y toca Registrar entrada.</span></div></div>' +
+        '<div class="paso"><div class="n">2</div><div><b>Herramientas</b><span>Escanea la etiqueta de la herramienta para pedirla o devolverla.</span></div></div>' +
+        '<div class="paso"><div class="n">3</div><div><b>Al salir</b><span>Escanea de nuevo el QR de la puerta. Te avisamos si te falta devolver algo.</span></div></div>' +
+      '</div>' +
+      '<div class="accesos">' +
+        '<a class="acceso" href="panel.html">' + ICONOS.panel + '<b>Panel del profesor</b><span>Quién está en el taller y qué herramientas faltan</span></a>' +
+        '<a class="acceso" href="etiquetas.html">' + ICONOS.qr + '<b>Etiquetas QR</b><span>Imprimir el QR de la puerta y de las herramientas</span></a>' +
+      '</div>';
+  }
+
+  function textoBoton() {
+    if (info.accion === 'Registrar') return 'Registrar';
+    if (/ENTRADA/.test(info.accion)) return 'Registrar entrada';
+    if (/SALIDA/.test(info.accion)) return 'Registrar salida';
+    return info.accion;
+  }
+
+  function pantallaFormulario() {
+    var esPuerta = info.tipo === 'puerta';
+    var rutGuardado = localStorage.getItem('taller_rut') || '';
+    var nombreGuardado = localStorage.getItem('taller_nombre') || '';
+    var chip = '';
+    if (esPuerta) {
+      if (/SALIDA/.test(info.accion)) chip = '<span class="chip rojo">Estás dentro del taller</span>';
+      else if (/ENTRADA/.test(info.accion)) chip = '<span class="chip gris">Fuera del taller</span>';
+    } else {
+      chip = info.accion === 'Devolver' ? '<span class="chip rojo">La tienes tú</span>'
+        : info.accion ? '<span class="chip verde">Disponible</span>' : '<span class="chip rojo">Prestada</span>';
+    }
+    var identidad = rutGuardado
+      ? '<div class="usuario"><div><small>Registrando como</small><b>' + esc(nombreGuardado || formatoRut(rutGuardado)) + '</b>' +
+        (nombreGuardado ? '<small>' + esc(formatoRut(rutGuardado)) + '</small>' : '') + '</div><button class="link" id="cambiar">Cambiar</button></div>' +
+        '<input id="rut" type="hidden" value="' + esc(rutGuardado) + '">'
+      : '<label for="rut">Tu RUT</label><input id="rut" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="12.345.678-5">';
+
+    app.innerHTML =
+      '<div class="card">' +
+        '<div class="card-top"><div class="icono">' + (esPuerta ? ICONOS.puerta : ICONOS.herramienta) + '</div>' +
+          '<div><h1>' + esc(info.titulo) + '</h1>' + (info.detalle ? '<div class="sub">' + esc(info.detalle) + '</div>' : '') + chip + '</div></div>' +
+        '<div class="card-body">' + identidad +
+          (info.accion ? '<button class="btn" id="btn">' + esc(textoBoton()) + '</button>' : '') +
+          (esPuerta && info.accion ? '<div class="nota">' + ICONOS.gps + '<div>Se verifica que estés en el taller. Si el celular lo pregunta, toca <b>Permitir</b> ubicación.</div></div>' : '') +
+          '<div class="aviso" id="aviso"></div>' +
+        '</div>' +
+      '</div>';
+
+    var input = document.getElementById('rut');
+    if (input.type !== 'hidden') {
+      input.addEventListener('input', function () { input.value = formatoRut(input.value); });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') enviar(); });
+    }
+    var cambiar = document.getElementById('cambiar');
+    if (cambiar) cambiar.onclick = function () {
+      localStorage.removeItem('taller_rut'); localStorage.removeItem('taller_nombre');
+      consultar();
+    };
+    var btn = document.getElementById('btn');
+    if (btn) btn.onclick = function () { enviar(); };
+  }
+
+  function mostrarAviso(texto) {
+    var a = document.getElementById('aviso');
+    if (!a) return;
+    a.className = 'aviso bad';
+    a.textContent = texto;
+  }
+
+  function cargandoBoton(texto) {
+    var btn = document.getElementById('btn');
+    if (!btn) return;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span>' + esc(texto);
+  }
+
+  function restaurarBoton() {
+    var btn = document.getElementById('btn');
+    if (!btn) return;
+    btn.disabled = false;
+    btn.textContent = textoBoton();
+  }
+
+  function pantallaExito(r) {
+    var ahora = new Date();
+    var hora = ('0' + ahora.getHours()).slice(-2) + ':' + ('0' + ahora.getMinutes()).slice(-2);
+    var partes = String(r.mensaje || '').split('\n');
+    var principal = partes[0];
+    var alerta = partes.slice(1).join('\n').replace(/^⚠️\s*/, '');
+    var titulo = /^Entrada/.test(principal) ? 'Entrada registrada'
+      : /^Salida/.test(principal) ? 'Salida registrada'
+      : /^Te llevaste/.test(principal) ? 'Préstamo registrado'
+      : /^Devolviste/.test(principal) ? 'Devolución registrada'
+      : 'Listo';
+    app.innerHTML =
+      '<div class="card"><div class="exito' + (r.alerta ? ' warn' : '') + '">' +
+        '<div class="check">' + (r.alerta ? ICONOS.alerta : ICONOS.check) + '</div>' +
+        '<h2>' + esc(titulo) + '</h2>' +
+        (r.nombre ? '<div style="font-weight:700">' + esc(r.nombre) + '</div>' : '') +
+        '<div class="hora">' + hora + '</div>' +
+        '<p>' + esc(principal) + '</p>' +
+        (alerta ? '<div class="alerta">⚠️ ' + esc(alerta) + '</div>' : '') +
+      '</div></div>';
   }
 
   function obtenerUbicacion(cb) {
@@ -85,65 +266,54 @@
   }
 
   function consultar() {
+    app.innerHTML = '<div class="card"><div class="cargando"><div class="spin"></div>Cargando…</div></div>';
     api({ accion: 'consultar', a: params.a, h: params.h, k: params.k, rut: localStorage.getItem('taller_rut') || '' },
       function (r) {
-        if (!r.ok) { document.getElementById('titulo').textContent = 'Taller'; mostrar(r.mensaje, 'bad'); return; }
-        document.getElementById('titulo').textContent = r.titulo;
-        document.getElementById('detalle').textContent = r.detalle || '';
-        document.getElementById('form').style.display = 'block';
-        var btn = document.getElementById('btn');
-        btn.textContent = r.accion || 'Registrar';
-        btn.style.display = r.accion ? 'block' : 'none';
-        btn.dataset.texto = btn.textContent;
-        if (r.tipo === 'puerta') document.getElementById('aviso').style.display = 'block';
+        if (!r.ok) {
+          app.innerHTML = '<div class="card"><div class="card-body"><div class="aviso bad">' + esc(r.mensaje) + '</div></div></div>';
+          return;
+        }
+        info = r;
+        pantallaFormulario();
       },
-      function () { mostrar('No se pudo cargar. Revisa tu internet.', 'bad'); });
+      function () {
+        app.innerHTML = '<div class="card"><div class="card-body"><div class="aviso bad">No se pudo cargar. Revisa tu conexión a internet.</div><button class="btn oscuro" id="reintentar">Reintentar</button></div></div>';
+        document.getElementById('reintentar').onclick = consultar;
+      });
   }
 
-  params = leerParams();
-  if (!params.k) {
-    document.getElementById('titulo').textContent = 'Taller';
-    mostrar('Abre esta página escaneando un QR del taller.', 'bad');
-  } else {
-    var guardado = localStorage.getItem('taller_rut');
-    if (guardado) document.getElementById('rut').value = guardado;
-    consultar();
-  }
-
-  document.getElementById('btn').onclick = enviar;
-  document.getElementById('rut').addEventListener('keydown', function (e) { if (e.key === 'Enter') enviar(); });
-
-  function enviar() {
-    var rut = document.getElementById('rut').value.trim();
-    if (!rut) { mostrar('Escribe tu RUT.', 'bad'); return; }
-    var btn = document.getElementById('btn');
-    btn.disabled = true;
-    if (params.a === 'puerta' && !enviar.geo) {
-      btn.textContent = 'Obteniendo ubicación…';
-      obtenerUbicacion(function (geo) { enviar.geo = geo; enviar(); });
+  function enviar(geo) {
+    var rut = (document.getElementById('rut') || {}).value || '';
+    if (!rut.trim()) { mostrarAviso('Escribe tu RUT.'); return; }
+    if (info.tipo === 'puerta' && geo === undefined) {
+      cargandoBoton('Verificando ubicación…');
+      obtenerUbicacion(function (g) { enviar(g); });
       return;
     }
-    btn.textContent = 'Registrando…';
-    var datos = { accion: 'registrar', a: params.a, h: params.h, k: params.k, rut: rut, dispositivo: idDispositivo(), geo: enviar.geo || null };
-    enviar.geo = null;
+    cargandoBoton('Registrando…');
+    var datos = { accion: 'registrar', a: params.a, h: params.h, k: params.k, rut: rut, dispositivo: idDispositivo(), geo: geo || null };
     api(datos,
       function (r) {
         intentos = 0;
-        btn.disabled = false; btn.textContent = btn.dataset.texto || 'Registrar';
         if (r.ok) {
           localStorage.setItem('taller_rut', rut);
-          document.getElementById('form').style.display = 'none';
-          mostrar((r.nombre ? r.nombre + ': ' : '') + r.mensaje, r.alerta ? 'warn' : 'ok');
+          if (r.nombre) localStorage.setItem('taller_nombre', r.nombre);
+          pantallaExito(r);
         } else {
-          mostrar(r.mensaje, 'bad');
+          restaurarBoton();
+          mostrarAviso(r.mensaje);
         }
       },
       function () {
-        if (intentos++ < 3) { setTimeout(enviar, 1500 + Math.random() * 2000); return; }
-        btn.disabled = false; intentos = 0; btn.textContent = btn.dataset.texto || 'Registrar';
-        mostrar('No se pudo conectar. Revisa tu internet e intenta de nuevo.', 'bad');
+        if (intentos++ < 3) { setTimeout(function () { enviar(geo); }, 1500 + Math.random() * 2000); return; }
+        intentos = 0;
+        restaurarBoton();
+        mostrarAviso('No se pudo conectar. Revisa tu internet e intenta de nuevo.');
       });
   }
+
+  if (!params.k) pantallaInicio();
+  else consultar();
 </script>
 </body>
 </html>

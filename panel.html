@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f2228">
+  <title>Panel del profesor · Taller Ing. Civil Mecánica · UTalca</title>
+  <style>
+    :root {
+      --rojo: #b3122b; --rojo-osc: #8c0d21; --rojo-claro: #fbe9ec;
+      --carbon: #1f2228; --carbon-2: #2c3038; --gris: #5d6370; --gris-claro: #eef0f3; --borde: #e1e4e9;
+      --verde: #1d7a46; --verde-claro: #e4f4ea; --ambar: #8a5a00; --ambar-claro: #fff4d6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--carbon); background: var(--gris-claro); }
+    header { background: var(--carbon); color: #fff; border-bottom: 4px solid var(--rojo); }
+    .barra { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .barra .u { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+    .barra .c { font-size: 17px; font-weight: 800; }
+    .barra .der { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+    .barra .der span { opacity: .75; }
+    .bt { border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
+    .bt.rojo { background: var(--rojo); color: #fff; }
+    .bt.rojo:hover { background: var(--rojo-osc); }
+    .bt.borde { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+    .bt.suave { background: var(--gris-claro); color: var(--carbon); }
+    .bt.peq { padding: 6px 10px; font-size: 12px; }
+    main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    /* Login */
+    .login { max-width: 380px; margin: 60px auto; background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 8px 30px rgba(31,34,40,.1); }
+    .login h1 { margin: 0 0 6px; font-size: 22px; }
+    .login p { color: var(--gris); margin: 0 0 18px; font-size: 14px; }
+    .login input { width: 100%; padding: 14px; font-size: 18px; border: 2px solid var(--borde); border-radius: 12px; outline: none; font-family: inherit; }
+    .login input:focus { border-color: var(--carbon); }
+    .login .bt { width: 100%; padding: 14px; font-size: 16px; margin-top: 12px; }
+    .err { color: var(--rojo); font-size: 14px; margin-top: 10px; min-height: 1em; }
+    /* KPIs */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi { background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(0,0,0,.04); border-top: 4px solid var(--borde); }
+    .kpi.destacado { border-top-color: var(--rojo); }
+    .kpi .n { font-size: 34px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .kpi .l { color: var(--gris); font-size: 13px; margin-top: 4px; }
+    /* Pestañas */
+    .tabs { display: flex; gap: 6px; margin: 22px 0 14px; flex-wrap: wrap; }
+    .tab { background: transparent; border: 0; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--gris); cursor: pointer; font-family: inherit; }
+    .tab.activa { background: var(--carbon); color: #fff; }
+    .tab .cuenta { background: var(--rojo); color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; margin-left: 6px; }
+    .panel { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); overflow: hidden; }
+    .panel-cab { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
+    .panel-cab h2 { margin: 0; font-size: 16px; }
+    .panel-cab .der { margin-left: auto; display: flex; gap: 8px; }
+    .buscar { padding: 8px 12px; border: 1px solid var(--borde); border-radius: 10px; font-size: 14px; min-width: 200px; font-family: inherit; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--gris); padding: 10px 18px; background: #fafbfc; border-bottom: 1px solid var(--borde); }
+    td { padding: 11px 18px; border-bottom: 1px solid var(--gris-claro); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .num { font-variant-numeric: tabular-nums; }
+    .estado { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .estado::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .estado.verde { background: var(--verde-claro); color: var(--verde); }
+    .estado.rojo { background: var(--rojo-claro); color: var(--rojo); }
+    .estado.ambar { background: var(--ambar-claro); color: var(--ambar); }
+    .estado.gris { background: var(--gris-claro); color: var(--gris); }
+    .obs { color: var(--ambar); font-size: 12px; }
+    .vacio { padding: 36px 18px; text-align: center; color: var(--gris); }
+    .sub { color: var(--gris); font-size: 12px; }
+    /* Gráfico */
+    .grafico { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding: 18px 18px 0; }
+    .barra-g { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .barra-g .b { width: 100%; max-width: 34px; background: var(--rojo); border-radius: 4px 4px 0 0; min-height: 2px; }
+    .barra-g .b.cero { background: var(--borde); }
+    .barra-g .v { font-size: 11px; font-weight: 700; color: var(--carbon); }
+    .ejes { display: flex; gap: 6px; padding: 6px 18px 14px; }
+    .ejes div { flex: 1; text-align: center; font-size: 10px; color: var(--gris); }
+    .dos { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--carbon); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; display: none; z-index: 10; }
+    @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } .dos { grid-template-columns: 1fr; } .ocultar-movil { display: none; } td, th { padding-left: 12px; padding-right: 12px; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="barra">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5l1.4 2.4 2.7-.6.6 2.7 2.4 1.4-1.1 2.6 1.1 2.6-2.4 1.4-.6 2.7-2.7-.6L12 21.5l-1.4-2.4-2.7.6-.6-2.7-2.4-1.4L6 13l-1.1-2.6 2.4-1.4.6-2.7 2.7.6z" stroke="#e8455d"/><circle cx="12" cy="12" r="3.2"/></svg>
+    <div><div class="u">Universidad de Talca · Ingeniería Civil Mecánica</div><div class="c">Panel del taller</div></div>
+    <div class="der" id="acciones" style="display:none">
+      <span id="actualizado"></span>
+      <button class="bt borde" id="btnRefrescar">Actualizar</button>
+      <a class="bt borde" id="btnPlanilla" target="_blank" rel="noopener" style="text-decoration:none">Planilla</a>
+      <button class="bt rojo" id="btnSalir">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+  var API = 'https://script.google.com/macros/s/AKfycbzFk5KTwxrKi8L8ldmCbj3x5I6aoonC6CO6Ngo7ZzahgDtFeEy50sXB68_sPegRH5ZA/exec';
+  var app = document.getElementById('app');
+  var clave = sessionStorage.getItem('taller_clave') || '';
+  var datos = null, pestana = 'ahora', filtro = '', timer = null;
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function api(d, ok, falla) {
+    fetch(API, { method: 'POST', body: JSON.stringify(d), credentials: 'omit', redirect: 'follow' })
+      .then(function (r) { return r.json(); }).then(ok).catch(falla || function () { toast('No se pudo conectar.'); });
+  }
+  function toast(t) {
+    var el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block';
+    clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, 3000);
+  }
+  function rut(r) {
+    r = String(r || '').toUpperCase().replace(/[^0-9K]/g, '');
+    return r.length < 2 ? r : r.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + r.slice(-1);
+  }
+  function hm(min) { return Math.floor(min / 60) + ' h ' + ('0' + (min % 60)).slice(-2) + ' min'; }
+
+  // ---------- Login ----------
+  function pantallaLogin(error) {
+    document.getElementById('acciones').style.display = 'none';
+    app.innerHTML =
+      '<div class="login"><h1>Panel del profesor</h1><p>Ingresa la clave del encargado para ver el taller en vivo.</p>' +
+      '<input id="clave" type="password" placeholder="Clave del encargado" autocomplete="current-password">' +
+      '<button class="bt rojo" id="entrar">Entrar</button><div class="err" id="err">' + esc(error || '') + '</div></div>';
+    var input = document.getElementById('clave');
+    input.focus();
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
+    document.getElementById('entrar').onclick = entrar;
+  }
+  function entrar() {
+    var c = document.getElementById('clave').value;
+    document.getElementById('err').textContent = 'Verificando…';
+    api({ accion: 'login', clave: c }, function (r) {
+      if (!r.ok) { document.getElementById('err').textContent = r.mensaje; return; }
+      clave = c; sessionStorage.setItem('taller_clave', c); cargar(true);
+    }, function () { document.getElementById('err').textContent = 'No se pudo conectar.'; });
+  }
+
+  // ---------- Datos ----------
+  function cargar(primera) {
+    if (primera) app.innerHTML = '<div class="vacio">Cargando datos del taller…</div>';
+    api({ accion: 'panel', clave: clave }, function (r) {
+      if (!r.ok) { sessionStorage.removeItem('taller_clave'); clave = ''; pantallaLogin(r.mensaje); return; }
+      datos = r; pintar();
+      clearInterval(timer); timer = setInterval(function () { cargar(false); }, 30000);
+    });
+  }
+
+  function pintar() {
+    var s = datos.stats;
+    document.getElementById('acciones').style.display = 'flex';
+    document.getElementById('actualizado').textContent = 'Actualizado ' + datos.actualizado;
+    document.getElementById('btnPlanilla').href = datos.planilla;
+    var tabs = [
+      ['ahora', 'En el taller ahora', s.dentro],
+      ['herramientas', 'Herramientas', s.prestadas],
+      ['hoy', 'Registro de hoy', 0],
+      ['movimientos', 'Préstamos', 0],
+      ['estadisticas', 'Estadísticas', 0]
+    ];
+    app.innerHTML =
+      '<div class="kpis">' +
+        kpi(s.dentro, 'Alumnos en el taller ahora', true) +
+        kpi(s.visitasHoy, 'Visitas registradas hoy') +
+        kpi(s.prestadas + ' / ' + s.totalHerramientas, 'Herramientas prestadas') +
+        kpi(s.alertas, 'Registros para revisar hoy') +
+      '</div>' +
+      '<div class="tabs">' + tabs.map(function (t) {
+        return '<button class="tab' + (pestana === t[0] ? ' activa' : '') + '" data-tab="' + t[0] + '">' + t[1] +
+          (t[2] ? '<span class="cuenta">' + t[2] + '</span>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div id="contenido"></div>';
+    [].forEach.call(document.querySelectorAll('.tab'), function (b) {
+      b.onclick = function () { pestana = b.getAttribute('data-tab'); filtro = ''; pintar(); };
+    });
+    var c = document.getElementById('contenido');
+    if (pestana === 'ahora') c.innerHTML = vistaAhora();
+    if (pestana === 'herramientas') c.innerHTML = vistaHerramientas();
+    if (pestana === 'hoy') c.innerHTML = vistaHoy();
+    if (pestana === 'movimientos') c.innerHTML = vistaMovimientos();
+    if (pestana === 'estadisticas') c.innerHTML = vistaEstadisticas();
+    enlazar();
+  }
+
+  function kpi(n, l, d) { return '<div class="kpi' + (d ? ' destacado' : '') + '"><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + '</div></div>'; }
+
+  function cabecera(titulo, extra) {
+    return '<div class="panel-cab"><h2>' + esc(titulo) + '</h2><div class="der">' + (extra || '') + '</div></div>';
+  }
+  function buscador() { return '<input class="buscar" id="buscar" placeholder="Buscar nombre, RUT o herramienta" value="' + esc(filtro) + '">'; }
+  function coincide(obj) {
+    if (!filtro) return true;
+    var f = filtro.toLowerCase();
+    return Object.keys(obj).some(function (k) { return String(obj[k] || '').toLowerCase().indexOf(f) >= 0; });
+  }
+
+  function vistaAhora() {
+    var filas = datos.dentro;
+    var prestadasPor = {};
+    datos.herramientas.forEach(function (h) { if (h.rut) (prestadasPor[h.rut] = prestadasPor[h.rut] || []).push(h.nombre); });
+    return '<div class="panel">' + cabecera('Alumnos dentro del taller', '') +
+      (filas.length ? '<table><thead><tr><th>Alumno</th><th>Entrada</th><th class="ocultar-movil">Distancia</th><th>Herramientas</th><th></th></tr></thead><tbody>' +
+        filas.map(function (r) {
+          var h = prestadasPor[r.rut] || [];
+          return '<tr><td><b>' + esc(r.nombre || '—') + '</b><div class="sub">' + esc(rut(r.rut)) + '</div>' + (r.obs ? '<div class="obs">' + esc(r.obs) + '</div>' : '') + '</td>' +
+            '<td class="num">' + esc(r.entrada.slice(0, 5)) + '</td>' +
+            '<td class="num ocultar-movil">' + (r.distEntrada !== '' ? esc(r.distEntrada) + ' m' : '—') + '</td>' +
+            '<td>' + (h.length ? '<span class="estado rojo">' + h.length + '</span> <span class="sub">' + esc(h.join(', ')) + '</span>' : '<span class="sub">Ninguna</span>') + '</td>' +
+            '<td style="text-align:right"><button class="bt suave peq" data-salida="' + esc(r.rut) + '">Marcar salida</button></td></tr>';
+        }).join('') + '</tbody></table>'
+        : '<div class="vacio">No hay alumnos en el taller en este momento.</div>') + '</div>';
+  }
+
+  function vistaHerramientas() {
+    var filas = datos.herramientas.filter(coincide);
+    return '<div class="panel">' + cabecera('Inventario de herramientas', buscador()) +
+      (filas.length ? '<table><thead><tr><th>Código</th><th>Herramienta</th><th>Estado</th><th>La tiene</th><th class="ocultar-movil">Desde</th><th></th></tr></thead><tbody>' +
+        filas.map(function (h) {
+          return '<tr><td class="num"><b>' + esc(h.codigo) + '</b></td><td>' + esc(h.nombre) + '</td>' +
+            '<td>' + (h.estado === 'Prestada' ? '<span class="estado rojo">Prestada</span>' : '<span class="estado verde">Disponible</span>') + '</td>' +
+            '<td>' + (h.rut ? esc(h.persona || '') + '<div class="sub">' + esc(rut(h.rut)) + '</div>' : '<span class="sub">—</span>') + '</td>' +
+            '<td class="num ocultar-movil">' + esc(h.desde || '—') + '</td>' +
+            '<td style="text-align:right">' + (h.rut ? '<button class="bt suave peq" data-devolver="' + esc(h.codigo) + '">Marcar devuelta</button>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table>'
+        : '<div class="vacio">No hay herramientas que coincidan.</div>') + '</div>';
+  }
+
+  function vistaHoy() {
+    var filas = datos.registroHoy.filter(coincide);
+    return '<div class="panel">' + cabecera('Registro de hoy · ' + datos.fecha, buscador() + '<button class="bt suave" id="csvHoy">Descargar CSV</button>') +
+      (filas.length ? '<table><thead><tr><th>Alumno</th><th>Entrada</th><th>Salida</th><th>Tiempo</th><th class="ocultar-movil">Observación</th></tr></thead><tbody>' +
+        filas.map(function (r) {
+          return '<tr><td><b>' + esc(r.nombre || '—') + '</b><div class="sub">' + esc(rut(r.rut)) + '</div></td>' +
+            '<td class="num">' + esc(r.entrada.slice(0, 5)) + '</td>' +
+            '<td class="num">' + (r.salida ? esc(r.salida.slice(0, 5)) : '<span class="estado rojo">Dentro</span>') + '</td>' +
+            '<td class="num">' + esc(r.tiempo || '—') + '</td>' +
+            '<td class="ocultar-movil">' + (r.obs ? '<span class="obs">' + esc(r.obs) + '</span>' : '<span class="sub">—</span>') + '</td></tr>';
+        }).join('') + '</tbody></table>'
+        : '<div class="vacio">Todavía no hay registros hoy.</div>') + '</div>';
+  }
+
+  function vistaMovimientos() {
+    var filas = datos.movimientos.filter(coincide);
+    return '<div class="panel">' + cabecera('Últimos préstamos y devoluciones', buscador() + '<button class="bt suave" id="csvMov">Descargar CSV</button>') +
+      (filas.length ? '<table><thead><tr><th>Fecha</th><th>Herramienta</th><th>Alumno</th><th>Acción</th></tr></thead><tbody>' +
+        filas.map(function (m) {
+          var dev = /Devoluci/.test(m.accion);
+          return '<tr><td class="num">' + esc(m.fecha) + ' <span class="sub">' + esc(String(m.hora).slice(0, 5)) + '</span></td>' +
+            '<td><b>' + esc(m.herramienta) + '</b><div class="sub">' + esc(m.codigo) + '</div></td>' +
+            '<td>' + esc(m.nombre || '') + '<div class="sub">' + esc(rut(m.rut)) + '</div></td>' +
+            '<td><span class="estado ' + (dev ? 'verde' : 'rojo') + '">' + esc(m.accion) + '</span></td></tr>';
+        }).join('') + '</tbody></table>'
+        : '<div class="vacio">Todavía no hay préstamos.</div>') + '</div>';
+  }
+
+  function vistaEstadisticas() {
+    var max = Math.max.apply(null, datos.dias.map(function (d) { return d.visitas; }).concat([1]));
+    var grafico = '<div class="grafico">' + datos.dias.map(function (d) {
+      return '<div class="barra-g"><div class="v">' + (d.visitas || '') + '</div><div class="b' + (d.visitas ? '' : ' cero') + '" style="height:' + Math.max(2, Math.round(110 * d.visitas / max)) + 'px"></div></div>';
+    }).join('') + '</div><div class="ejes">' + datos.dias.map(function (d) {
+      var p = d.fecha.split('-'); return '<div>' + p[2] + '/' + p[1] + '</div>';
+    }).join('') + '</div>';
+    var ranking = datos.ranking.length
+      ? '<table><thead><tr><th>Alumno</th><th>Visitas</th><th>Tiempo total</th></tr></thead><tbody>' +
+        datos.ranking.map(function (a) {
+          return '<tr><td><b>' + esc(a.nombre || '—') + '</b><div class="sub">' + esc(rut(a.rut)) + '</div></td><td class="num">' + a.visitas + '</td><td class="num">' + hm(a.minutos) + '</td></tr>';
+        }).join('') + '</tbody></table>'
+      : '<div class="vacio">Aún no hay visitas con salida registrada.</div>';
+    return '<div class="dos">' +
+      '<div class="panel">' + cabecera('Visitas por día (últimos 14 días)') + grafico + '</div>' +
+      '<div class="panel">' + cabecera('Horas en el taller (últimos 30 días)') + ranking + '</div>' +
+    '</div>';
+  }
+
+  function enlazar() {
+    var b = document.getElementById('buscar');
+    if (b) {
+      b.oninput = function () { filtro = b.value; var pos = b.selectionStart; pintar(); var n = document.getElementById('buscar'); n.focus(); n.setSelectionRange(pos, pos); };
+    }
+    [].forEach.call(document.querySelectorAll('[data-devolver]'), function (el) {
+      el.onclick = function () {
+        var cod = el.getAttribute('data-devolver');
+        if (!confirm('¿Marcar ' + cod + ' como devuelta?')) return;
+        el.disabled = true; el.textContent = 'Guardando…';
+        api({ accion: 'devolver', clave: clave, codigo: cod }, function (r) { toast(r.mensaje); cargar(false); });
+      };
+    });
+    [].forEach.call(document.querySelectorAll('[data-salida]'), function (el) {
+      el.onclick = function () {
+        if (!confirm('¿Marcar la salida de este alumno ahora?')) return;
+        el.disabled = true; el.textContent = 'Guardando…';
+        api({ accion: 'cerrarSalida', clave: clave, rut: el.getAttribute('data-salida') }, function (r) { toast(r.mensaje); cargar(false); });
+      };
+    });
+    var ch = document.getElementById('csvHoy');
+    if (ch) ch.onclick = function () {
+      csv('registro-' + datos.fecha + '.csv', [['Fecha', 'RUT', 'Nombre', 'Entrada', 'Salida', 'Tiempo', 'Observación']].concat(
+        datos.registroHoy.map(function (r) { return [r.fecha, rut(r.rut), r.nombre, r.entrada, r.salida, r.tiempo, r.obs]; })));
+    };
+    var cm = document.getElementById('csvMov');
+    if (cm) cm.onclick = function () {
+      csv('prestamos.csv', [['Fecha', 'Hora', 'Código', 'Herramienta', 'RUT', 'Nombre', 'Acción']].concat(
+        datos.movimientos.map(function (m) { return [m.fecha, m.hora, m.codigo, m.herramienta, rut(m.rut), m.nombre, m.accion]; })));
+    };
+  }
+
+  function csv(nombre, filas) {
+    var txt = '﻿' + filas.map(function (f) { return f.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+    a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  document.getElementById('btnRefrescar').onclick = function () { cargar(false); toast('Actualizado'); };
+  document.getElementById('btnSalir').onclick = function () { sessionStorage.removeItem('taller_clave'); clave = ''; clearInterval(timer); pantallaLogin(); };
+
+  if (clave) cargar(true); else pantallaLogin();
+</script>
+</body>
+</html>
