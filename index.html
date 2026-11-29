@@ -96,9 +96,8 @@
         btn.style.display = r.accion ? 'block' : 'none';
         btn.dataset.texto = btn.textContent;
         if (r.tipo === 'puerta') document.getElementById('aviso').style.display = 'block';
-      })
-      .withFailureHandler(function (e) { mostrar('No se pudo cargar. Revisa tu internet.', 'bad'); })
-      .consultar({ a: params.a, h: params.h, k: params.k, rut: localStorage.getItem('taller_rut') || '' });
+      },
+      function () { mostrar('No se pudo cargar. Revisa tu internet.', 'bad'); });
   }
 
   params = leerParams();
