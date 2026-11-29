@@ -1,0 +1,12 @@
+{
+  "name": "taller-qr",
+  "private": true,
+  "description": "Registro de taller con QR · Ingeniería Civil Mecánica · Universidad de Talca",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0"
+  }
+}

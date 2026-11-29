@@ -1,5 +1,6 @@
 // Carga datos de prueba para la demo y activa el cierre diario. Se puede borrar después.
-function prepararDemo() {
+// Termina en "_" (privada): así no se puede llamar desde la aplicación web. Borra los movimientos.
+function prepararDemo_() {
   const alumnos = hoja_('ALUMNOS');
   if (!buscarFila_(alumnos, '22187213-4')) alumnos.appendRow(['22187213-4', 'Lukas Jaque', '', '']);
   const herr = hoja_('HERR');
@@ -21,7 +22,7 @@ function buscarFila_(hoja, valor) {
   return hoja.getRange(2, 1, hoja.getLastRow() - 1, 1).getDisplayValues().some(f => f[0].trim().toUpperCase() === valor);
 }
 
-function enlacesPrueba() {
+function enlacesPrueba_() {
   const base = CONFIG.URL_PUBLICA || urlApp_();
   console.log('PUERTA ' + base + '?a=puerta&k=' + firmar_('PUERTA'));
   const herr = hoja_('HERR');
@@ -46,11 +47,22 @@ function panelApi_(d) {
   }
 }
 
+/**
+ * Verifica la clave del encargado con freno contra fuerza bruta:
+ * después de MAX_FALLOS intentos fallidos en 15 minutos se bloquea el acceso por 15 minutos.
+ * (Los alumnos no se ven afectados: el bloqueo solo aplica al panel y a las etiquetas.)
+ */
+const MAX_FALLOS = 10;
 function verificarClave_(clave) {
+  const cache = CacheService.getScriptCache();
+  const fallos = Number(cache.get('fallos_clave') || 0);
+  if (fallos >= MAX_FALLOS) throw falla_('Demasiados intentos fallidos. Espera 15 minutos.');
   const real = PropertiesService.getScriptProperties().getProperty('CLAVE');
-  if (!real || String(clave || '') !== real) {
+  if (!real || !igualSeguro_(String(clave || ''), real)) {
+    cache.put('fallos_clave', String(fallos + 1), 900);
+    if (fallos + 1 === MAX_FALLOS) console.warn('Panel bloqueado por ' + MAX_FALLOS + ' intentos fallidos de clave.');
     Utilities.sleep(1000);
-    throw new Error('Clave incorrecta.');
+    throw falla_('Clave incorrecta.');
   }
 }
 

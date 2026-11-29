@@ -54,19 +54,22 @@ function onOpen() {
     .addItem('1. Configuración inicial', 'configurarInicial')
     .addItem('2. Activar cierre automático diario', 'activarCierre')
     .addItem('Ver enlace para imprimir etiquetas QR', 'mostrarEnlaces')
-    .addItem('Ejecutar cierre ahora', 'cierreDiario')
+    .addItem('Ejecutar cierre ahora', 'cierreManual')
     .addItem('Cambiar clave del encargado', 'cambiarClave')
     .addToUi();
 }
 
+// Seguridad: las funciones del menú llaman primero a getUi(). Desde la aplicación web
+// (google.script.run) getUi() falla, así que nadie de afuera puede ejecutarlas.
 function configurarInicial() {
+  const ui = SpreadsheetApp.getUi();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setSpreadsheetTimeZone(CONFIG.ZONA_HORARIA);
   Object.keys(H).forEach(k => prepararHoja_(ss, H[k], ENC[k]));
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('SECRETO')) props.setProperty('SECRETO', Utilities.getUuid() + Utilities.getUuid());
   if (!props.getProperty('CLAVE')) cambiarClave();
-  SpreadsheetApp.getUi().alert(
+  ui.alert(
     'Hojas creadas. Pasos siguientes:\n' +
     '1) Llena "Alumnos" y "Herramientas" (código y nombre).\n' +
     '2) Publica: Extensiones > Apps Script > Implementar > Nueva implementación > Aplicación web.\n' +
@@ -77,26 +80,28 @@ function configurarInicial() {
 
 function cambiarClave() {
   const ui = SpreadsheetApp.getUi();
-  const r = ui.prompt('Clave del encargado', 'Clave para imprimir etiquetas QR (mínimo 4 caracteres):', ui.ButtonSet.OK_CANCEL);
+  const r = ui.prompt('Clave del encargado', 'Clave del panel y de las etiquetas QR (mínimo 10 caracteres; usa una frase larga):', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const c = r.getResponseText().trim();
-  if (c.length < 4) { ui.alert('Mínimo 4 caracteres.'); return; }
+  if (c.length < 10) { ui.alert('Mínimo 10 caracteres.'); return; }
   PropertiesService.getScriptProperties().setProperty('CLAVE', c);
   ui.alert('Clave guardada.');
 }
 
 function activarCierre() {
+  const ui = SpreadsheetApp.getUi();
   ScriptApp.getProjectTriggers()
     .filter(t => t.getHandlerFunction() === 'cierreDiario')
     .forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('cierreDiario').timeBased().everyDays(1).atHour(CONFIG.HORA_CIERRE).create();
-  SpreadsheetApp.getUi().alert('Cierre automático activado todos los días alrededor de las ' + CONFIG.HORA_CIERRE + ':00.');
+  ui.alert('Cierre automático activado todos los días alrededor de las ' + CONFIG.HORA_CIERRE + ':00.');
 }
 
 function mostrarEnlaces() {
+  const ui = SpreadsheetApp.getUi();
   const url = urlApp_();
-  if (!url) { SpreadsheetApp.getUi().alert('Primero publica la aplicación web (Implementar > Nueva implementación).'); return; }
-  SpreadsheetApp.getUi().alert('Página para imprimir las etiquetas (pide la clave del encargado):\n\n' + url + '?p=etiquetas');
+  if (!url) { ui.alert('Primero publica la aplicación web (Implementar > Nueva implementación).'); return; }
+  ui.alert('Página para imprimir las etiquetas (pide la clave del encargado):\n\n' + (CONFIG.URL_PUBLICA ? CONFIG.URL_PUBLICA + 'etiquetas.html' : url + '?p=etiquetas'));
 }
 
 function prepararHoja_(ss, nombre, encabezados) {
@@ -134,13 +139,17 @@ function doGet(e) {
 function doPost(e) {
   let r;
   try {
-    const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const cuerpo = (e && e.postData && e.postData.contents) || '{}';
+    if (cuerpo.length > MAX_CUERPO) throw falla_('Solicitud demasiado grande.');
+    let d;
+    try { d = JSON.parse(cuerpo); } catch (x) { throw falla_('Solicitud no válida.'); }
+    if (!d || typeof d !== 'object' || Array.isArray(d)) throw falla_('Solicitud no válida.');
     if (d.accion === 'consultar') r = consultar(d);
     else if (d.accion === 'registrar') r = registrar(d);
     else if (d.accion === 'etiquetas') r = { ok: true, lista: listarEtiquetas(d.clave) };
     else r = panelApi_(d); // panel del profesor (Demo.gs)
   } catch (err) {
-    r = error_(String(err && err.message || err));
+    r = error_(mensajePublico_(err));
   }
   return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -164,7 +173,7 @@ function consultar(datos) {
     let accion = 'Pedir prestada', detalle = 'Disponible';
     if (d[3]) {
       if (rut && d[3] === rut) { accion = 'Devolver'; detalle = 'La tienes tú desde ' + d[5]; }
-      else { accion = ''; detalle = 'Prestada a ' + (d[4] || d[3]) + ' desde ' + d[5]; }
+      else { accion = ''; detalle = 'Prestada a ' + nombreCorto_(d[4]) + ' desde ' + d[5]; }
     }
     return { ok: true, tipo: 'herramienta', titulo: d[1] + ' (' + codigo + ')', detalle: detalle, accion: accion };
   }
@@ -315,7 +324,7 @@ function moverHerramienta_(codigo, rut, nombre) {
     hoja.getRange(herr.fila, 1, 1, 6).setBackground(null);
     accion = 'Devolución';
   } else {
-    return error_(d[1] + ' está prestada a ' + (d[4] || d[3]) + ' desde ' + d[5] + '. Esa persona debe devolverla escaneando el QR.');
+    return error_(d[1] + ' está prestada a ' + nombreCorto_(d[4]) + ' desde ' + d[5] + '. Esa persona debe devolverla escaneando el QR.');
   }
   hoja_('MOV').appendRow([fechaHoy_(), ahora, codigo, d[1], rut, nombre, accion]);
   return {
@@ -332,7 +341,24 @@ function herramientasDe_(rut) {
 }
 
 // ======================= CIERRE DIARIO =======================
-function cierreDiario() {
+/**
+ * Lo llama el disparador diario. Solo se ejecuta si el evento viene de un disparador
+ * real de este proyecto: así nadie puede forzar el cierre desde la aplicación web.
+ */
+function cierreDiario(e) {
+  const uid = e && e.triggerUid ? String(e.triggerUid) : '';
+  if (!uid || !ScriptApp.getProjectTriggers().some(t => t.getUniqueId() === uid)) throw falla_('No autorizado.');
+  return cierre_();
+}
+
+/** Menú "Ejecutar cierre ahora" (solo desde la planilla). */
+function cierreManual() {
+  const ui = SpreadsheetApp.getUi();
+  const r = cierre_();
+  ui.alert('Cierre hecho. Sin salida: ' + r.sinSalida.length + ' · Herramientas prestadas: ' + r.prestadas.length);
+}
+
+function cierre_() {
   const hoy = fechaHoy_();
   const reg = hoja_('REGISTRO');
   const sinSalida = [];
@@ -366,8 +392,7 @@ function cierreDiario() {
 
 // ======================= ETIQUETAS =======================
 function listarEtiquetas(clave) {
-  const real = PropertiesService.getScriptProperties().getProperty('CLAVE');
-  if (!real || String(clave || '') !== real) { Utilities.sleep(1000); throw new Error('Clave incorrecta.'); }
+  verificarClave_(clave);
   const url = CONFIG.URL_PUBLICA || urlApp_();
   const lista = [{ titulo: 'ENTRADA / SALIDA', sub: CONFIG.NOMBRE, url: url + '?a=puerta&k=' + firmar_('PUERTA'), grande: true }];
   const hoja = hoja_('HERR');
@@ -423,12 +448,27 @@ function limpiarCodigo_(c) {
 
 function firmar_(texto) {
   const secreto = PropertiesService.getScriptProperties().getProperty('SECRETO');
-  if (!secreto) throw new Error('Falta la configuración inicial.');
+  if (!secreto) throw falla_('Falta la configuración inicial.');
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(texto, secreto)).replace(/=+$/, '').slice(0, 16);
 }
 
 function firmaValida_(texto, firma) {
-  return !!firma && firmar_(texto) === String(firma);
+  return !!firma && igualSeguro_(firmar_(texto), String(firma));
+}
+
+/** Compara dos textos en tiempo constante (evita ataques de tiempo). */
+function igualSeguro_(a, b) {
+  a = String(a); b = String(b);
+  let dif = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) dif |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
+  return dif === 0;
+}
+
+/** "Lukas Jaque Figueroa" → "Lukas J." (no mostrar nombres completos a terceros). */
+function nombreCorto_(n) {
+  const p = String(n || '').trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return 'otro alumno';
+  return p[0] + (p[1] ? ' ' + p[1].charAt(0).toUpperCase() + '.' : '');
 }
 
 function fechaHoy_() { return Utilities.formatDate(new Date(), CONFIG.ZONA_HORARIA, 'yyyy-MM-dd'); }
@@ -437,3 +477,16 @@ function minutos_(hms) { const p = String(hms).split(':').map(Number); return p[
 function hhmm_(min) { min = Math.max(0, Math.round(min)); return Math.floor(min / 60) + ':' + ('0' + (min % 60)).slice(-2); }
 function urlApp_() { return CONFIG.URL_APP || ScriptApp.getService().getUrl(); }
 function error_(m) { return { ok: false, mensaje: m }; }
+
+// ----- Errores -----
+const MAX_CUERPO = 8000; // bytes máximos aceptados por la API
+
+/** Error con un mensaje que sí se puede mostrar al usuario. */
+function falla_(m) { const e = new Error(m); e.publico = true; return e; }
+
+/** Nunca devuelve detalles internos: solo mensajes creados con falla_(). */
+function mensajePublico_(err) {
+  if (err && err.publico) return err.message;
+  console.error(err && err.stack || err);
+  return 'Ocurrió un error interno. Intenta de nuevo en un momento.';
+}

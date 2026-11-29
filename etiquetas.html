@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1f2228">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
   <title>Etiquetas QR · Taller Ing. Civil Mecánica · UTalca</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     :root { --rojo: #b3122b; --rojo-osc: #8c0d21; --carbon: #1f2228; --gris: #5d6370; --gris-claro: #eef0f3; --borde: #e1e4e9; }
     * { box-sizing: border-box; }
@@ -64,6 +67,9 @@
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
     @media (max-width: 800px) { .afiche { width: 100%; } .afiche .pasos { grid-template-columns: 1fr; } .afiche h1 { font-size: 34px; } }
+    :focus-visible { outline: 3px solid #e8455d; outline-offset: 2px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
   </style>
 </head>
 <body>
@@ -81,6 +87,7 @@
 <main id="app"></main>
 
 <script>
+  if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.innerHTML = ''; } }
   var API = 'https://script.google.com/macros/s/AKfycbzFk5KTwxrKi8L8ldmCbj3x5I6aoonC6CO6Ngo7ZzahgDtFeEy50sXB68_sPegRH5ZA/exec';
   var app = document.getElementById('app');
   var ENGRANE = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M12 2.5l1.4 2.4 2.7-.6.6 2.7 2.4 1.4-1.1 2.6 1.1 2.6-2.4 1.4-.6 2.7-2.7-.6L12 21.5l-1.4-2.4-2.7.6-.6-2.7-2.4-1.4L6 13l-1.1-2.6 2.4-1.4.6-2.7 2.7.6z" stroke="#e8455d"/><circle cx="12" cy="12" r="3.2"/></svg>';
@@ -94,8 +101,8 @@
 
   function login() {
     app.innerHTML = '<div class="login"><h1>Etiquetas QR</h1><p>Ingresa la clave del encargado para generar el afiche de la puerta y las etiquetas de cada herramienta.</p>' +
-      '<input id="clave" type="password" placeholder="Clave del encargado" autocomplete="current-password">' +
-      '<button class="bt rojo" id="btn">Generar etiquetas</button><div class="err" id="err"></div></div>';
+      '<input id="clave" type="password" aria-label="Clave del encargado" placeholder="Clave del encargado" autocomplete="current-password">' +
+      '<button class="bt rojo" id="btn">Generar etiquetas</button><div class="err" id="err" role="alert"></div></div>';
     var inp = document.getElementById('clave'), btn = document.getElementById('btn'), err = document.getElementById('err');
     inp.value = sessionStorage.getItem('taller_clave') || '';
     function ir() {

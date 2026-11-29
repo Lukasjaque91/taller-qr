@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f2228">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Privacidad y datos · Taller Ing. Civil Mecánica · UTalca</title>
+  <style>
+    :root { --rojo: #b3122b; --carbon: #1f2228; --gris: #5d6370; --gris-claro: #eef0f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--carbon); background: var(--gris-claro); line-height: 1.55; }
+    header { background: var(--carbon); color: #fff; border-bottom: 4px solid var(--rojo); }
+    .barra { max-width: 760px; margin: 0 auto; padding: 14px 20px; }
+    .barra .u { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+    .barra .c { font-size: 17px; font-weight: 800; }
+    main { max-width: 760px; margin: 20px auto; padding: 24px; background: #fff; border-radius: 16px; }
+    h1 { font-size: 24px; margin: 0 0 4px; }
+    h2 { font-size: 17px; margin: 24px 0 6px; }
+    .sub { color: var(--gris); font-size: 13px; }
+    ul { padding-left: 20px; }
+    a { color: var(--rojo); }
+    :focus-visible { outline: 3px solid #e8455d; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+<header><div class="barra"><div class="u">Universidad de Talca · Ingeniería Civil Mecánica</div><div class="c">Taller · Privacidad y datos</div></div></header>
+<main>
+  <h1>Cómo usamos tus datos en el taller</h1>
+  <p class="sub">Versión 1 · 28 de noviembre de 2026</p>
+
+  <h2>Quién es responsable</h2>
+  <p id="responsable"></p>
+
+  <h2>Qué datos se guardan</h2>
+  <ul>
+    <li>Tu <b>RUT</b> y tu <b>nombre</b>, tal como están en la lista del taller.</li>
+    <li>La <b>fecha y hora</b> de entrada y salida.</li>
+    <li>Tu <b>ubicación</b> (coordenadas y distancia al taller), <b>solo en el momento</b> en que tocas el botón de registrar. No se sigue tu ubicación en ningún otro momento.</li>
+    <li>Un <b>código aleatorio</b> guardado en tu navegador que identifica el celular (no es tu número ni el IMEI). Sirve para detectar si un mismo celular registra a varias personas.</li>
+    <li>Las <b>herramientas</b> que pides y devuelves, con la hora.</li>
+  </ul>
+
+  <h2>Para qué</h2>
+  <ul>
+    <li>Controlar la asistencia y quién está en el taller, por seguridad.</li>
+    <li>Saber quién tiene cada herramienta y recuperar las que no se devuelven.</li>
+  </ul>
+  <p>No se usan para publicidad, no se venden y no se comparten con otras personas fuera del equipo del taller.</p>
+
+  <h2>Dónde se guardan y quién los ve</h2>
+  <p>En una planilla de Google Sheets del encargado del taller. Solo el encargado y el profesor a cargo tienen acceso. Google actúa como proveedor del servicio y sus servidores pueden estar fuera de Chile.</p>
+
+  <h2>Por cuánto tiempo</h2>
+  <p id="plazo"></p>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir <b>acceso</b> a tus datos, su <b>rectificación</b>, <b>supresión</b>, <b>oposición</b>, <b>portabilidad</b> (copia en formato CSV) o <b>bloqueo</b>. Para hacerlo:</p>
+  <p id="contacto"></p>
+  <p>La respuesta se entrega en un plazo máximo de 30 días corridos. Si no quedas conforme, puedes reclamar ante la Agencia de Protección de Datos Personales.</p>
+  <p class="sub">Referencia: Ley N° 19.628 sobre protección de la vida privada, modificada por la Ley N° 21.719.</p>
+
+  <p><a href="./">Volver al inicio</a></p>
+</main>
+<script>
+  // Datos que debe completar o confirmar el responsable del taller.
+  var AVISO = {
+    responsable: 'Escuela de Ingeniería Civil Mecánica, Facultad de Ingeniería, Universidad de Talca, Campus Curicó.',
+    plazo: 'Durante el año académico en curso. Al terminar, los registros se eliminan o se anonimizan, salvo que la universidad deba conservarlos por una obligación legal.',
+    correo: '' // correo para solicitudes de derechos; si queda vacío se indica pedirlo en persona
+  };
+  document.getElementById('responsable').textContent = AVISO.responsable;
+  document.getElementById('plazo').textContent = AVISO.plazo;
+  var c = document.getElementById('contacto');
+  if (AVISO.correo) {
+    c.appendChild(document.createTextNode('Escribe a '));
+    var a = document.createElement('a'); a.href = 'mailto:' + AVISO.correo; a.textContent = AVISO.correo; c.appendChild(a);
+    c.appendChild(document.createTextNode(', indicando tu RUT y qué derecho quieres ejercer. También puedes pedirlo en persona al encargado del taller.'));
+  } else {
+    c.textContent = 'Pídelo en persona al encargado del taller o al profesor a cargo, indicando tu RUT y qué derecho quieres ejercer. No necesitas tener cuenta ni usar la aplicación.';
+  }
+</script>
+</body>
+</html>
